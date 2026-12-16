@@ -1,0 +1,30 @@
+name: Outlook connectivity diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/outlook-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare public Outlook endpoints
+        shell: bash
+        run: |
+          for url in https://outlook.office.com/ https://outlook.office.com/mail/ https://outlook.office.com/owa/ https://outlook.office365.com/ https://outlook.office365.com/owa/; do
+            for mode in direct follow http2 head; do
+              echo "::group::$url $mode"
+              args=()
+              case "$mode" in
+                direct) args=(--http1.1);;
+                follow) args=(--http1.1 -L);;
+                http2) args=(--http2 -L);;
+                head) args=(-I -L);;
+              esac
+              curl -sS --max-time 12 --max-redirs 5 "${args[@]}" -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36' -o /dev/null -w 'HTTP %{http_code} version=%{http_version} redirects=%{num_redirects} time=%{time_total}\n' "$url" || true
+              echo "::endgroup::"
+            done
+          done
