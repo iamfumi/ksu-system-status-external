@@ -40,7 +40,7 @@ function render(d){
  line.append(el("h2",s.name),el("strong",labels[state],state));a.append(line);
  a.append(el("p",stale?"応答時間：未確認":"応答時間："+(s.code?s.ms+" ms":"取得不可")+" ／ HTTP "+(s.code||"—")));
  const bars=el("div","","bars");for(let i=period.count-1;i>=0;i--){const end=now-i*period.step,start=end-period.step;const h=s.history.filter(x=>Date.parse(x.at)>start&&Date.parse(x.at)<=end);const valid=h.filter(x=>x.state!=="unknown");const st=!valid.length?"unknown":valid.some(x=>x.state==="down")?"down":valid.some(x=>x.state==="slow")?"slow":"up";const b=el("span","",st);b.title=fmt(start)+" ～ "+fmt(end)+" "+labels[st];bars.append(b)}a.append(bars);const axis=el("div","","line");axis.append(el("small",period.label+"前"),el("small","現在"));a.append(axis);
- const rates=[1,7,30].map(n=>{const h=s.history.filter(x=>Date.parse(x.at)>now-n*86400000&&x.state!=="unknown");return n+"日："+(h.length?(100*h.filter(x=>x.state!=="down").length/h.length).toFixed(2)+"%（"+h.length+"回）":"—")});a.append(el("p",rates.join("　")));
+ const rates=[1,7,30].map(n=>{const h=s.history.filter(x=>Date.parse(x.at)>now-n*86400000&&x.state!=="unknown");return n+"日："+(h.length?(100*h.filter(x=>x.state!=="down").length/h.length).toFixed(2)+"%":"—")});a.append(el("p",rates.join("　")));
  root.append(a)
  }}
  }catch(e){showSummary(summary,[],true);root.replaceChildren();document.querySelector("#updated").textContent=""}
