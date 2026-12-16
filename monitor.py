@@ -12,6 +12,10 @@ SERVICES = [
     ("outlook", "Outlook", "https://outlook.office365.com/owa/"),
     ("teams", "Microsoft Teams", "https://teams.microsoft.com/"),
 ]
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 path = Path("docs/status.json")
 now = datetime.now(timezone.utc)
 old = json.loads(path.read_text()) if path.exists() else {}
@@ -25,7 +29,8 @@ for ident, name, url in SERVICES:
         if ident == "outlook":
             headers = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "ja,en;q=0.8"}
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=10) as response:
+        opener = urllib.request.build_opener(NoRedirect()) if ident == "outlook" else urllib.request.build_opener()
+        with opener.open(req, timeout=10) as response:
             code = response.status
     except urllib.error.HTTPError as e:
         code = e.code
@@ -42,9 +47,9 @@ for ident, name, url in SERVICES:
     except (OSError, ValueError, KeyError):
         pass
     history = [h for h in (previous.get(ident,{}).get("history",[]) if previous.get(ident,{}).get("url")==url else []) if datetime.fromisoformat(h["at"]) >= now-timedelta(days=30)]
-    if ident == "outlook" and previous.get(ident, {}).get("probe_version") != 2:
+    if ident == "outlook" and previous.get(ident, {}).get("probe_version") != 3:
         history = []
     history.append({"at":now.isoformat(),"state":state,"ms":ms})
-    services.append({"id":ident,"name":name,"url":url,"state":state,"ms":ms,"code":code,"expires":expires,"history":history,"probe_version":2 if ident=="outlook" else 1})
+    services.append({"id":ident,"name":name,"url":url,"state":state,"ms":ms,"code":code,"expires":expires,"history":history,"probe_version":3 if ident=="outlook" else 1})
 path.parent.mkdir(exist_ok=True)
 path.write_text(json.dumps({"updated":now.isoformat(),"services":services},ensure_ascii=False,separators=(",",":")))
