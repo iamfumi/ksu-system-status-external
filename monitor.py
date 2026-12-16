@@ -9,7 +9,7 @@ SERVICES = [
     ("bindnote", "POST（BIND.note）", "https://post.kyoto-su.ac.jp/bn/"),
     ("ccinfo", "コンピュータ環境の使い方", "https://www.kyoto-su.ac.jp/ccinfo/"),
     ("m365", "Microsoft 365", "https://www.microsoft365.com/"),
-    ("outlook", "Outlook", "https://outlook.office.com/"),
+    ("outlook", "Outlook", "https://outlook.office365.com/owa/"),
     ("teams", "Microsoft Teams", "https://teams.microsoft.com/"),
 ]
 path = Path("docs/status.json")
