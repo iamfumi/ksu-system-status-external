@@ -2,3 +2,5 @@
 .period-controls{margin:16px 0 24px}.period-controls button{font:inherit;cursor:pointer;border:1px solid #c6d2e0;background:white;color:#173c68;padding:8px 16px;margin:0 6px 6px 0;border-radius:8px}.period-controls button[aria-pressed="true"]{background:#173c68;color:white;border-color:#173c68}.period-controls p{margin:4px 0;font-size:13px}.bars{margin-bottom:4px}.bars span{min-width:0}
 
 #summary{border-left:6px solid #94a3b8}.summary-heading{display:flex;align-items:center;gap:12px;font-size:clamp(18px,3vw,24px)}.summary-symbol{display:inline-grid;place-items:center;width:32px;height:32px;border:2px solid currentColor;border-radius:50%;flex:none;font-weight:bold}#summary p{margin:6px 0 0 44px}#summary.summary-up{background:#e8f5ed;color:#16734b;border-color:#279567}#summary.summary-slow{background:#fff4d5;color:#805500;border-color:#e2ac45}#summary.summary-down{background:#fde8e7;color:#b42318;border-color:#d34a43}#summary.summary-unknown{background:#edf1f5;color:#526174;border-color:#94a3b8}
+
+.maintenance{color:#245ca6}.bars .maintenance{background:#3b82f6}
