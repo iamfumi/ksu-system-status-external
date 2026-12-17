@@ -1,7 +1,8 @@
 const labels={up:"正常",slow:"応答遅延",down:"接続不可",unknown:"未確認",maintenance:"定期メンテナンス"};
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
 const fmt=t=>new Date(t).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"});
-const maintenance=(id,t)=>id==="moodle"&&new Date(t+9*3600000).getUTCHours()===5;
+const maintenanceEnabled=false; // Enable after monitoring validation.
+const maintenance=(id,t)=>maintenanceEnabled&&id==="moodle"&&new Date(t+9*3600000).getUTCHours()===5;
 const periods=[{label:"24時間",count:48,step:1800000,unit:"30分"},{label:"7日間",count:56,step:10800000,unit:"3時間"},{label:"30日間",count:30,step:86400000,unit:"24時間"}];
 let selected=0, latest=null;
 const controls=el("div","","period-controls");
