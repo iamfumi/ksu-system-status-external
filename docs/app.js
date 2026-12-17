@@ -11,7 +11,7 @@ const buttons=periods.map((p,i)=>{const b=el("button",p.label);b.type="button";b
 const periodNote=el("p","");
 controls.append(periodNote);
 document.querySelector("#services").before(controls);
-function updateControls(){buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selected)));periodNote.textContent="直近"+periods[selected].label+"（1マス："+periods[selected].unit+"）";}
+function updateControls(){buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selected)));periodNote.textContent="直近"+periods[selected].label+"（1マス："+periods[selected].unit+"）"+(selected===2?" ／ 正常率：緑98%以上，黄90%以上，赤90%未満":"");}
 updateControls();
 function showSummary(summary,services,stale){
  const planned=services.filter(s=>!stale&&maintenance(s.id,Date.now())&&maintenance(s.id,Date.parse(s.history.at(-1)?.at)));
@@ -31,7 +31,7 @@ function render(d){
  const summary=document.querySelector("#summary"),root=document.querySelector("#services");
  try{
  const period=periods[selected];
- const now=Date.now(), stale=!d.updated||now-Date.parse(d.updated)>40*60000;
+ const now=Date.now(), stale=!d.updated||now-Date.parse(d.updated)>75*60000;
  root.replaceChildren();
  showSummary(summary,d.services,stale);
  document.querySelector("#updated").textContent=d.updated?"最終確認："+fmt(d.updated)+" JST":"最終確認：未実施";
@@ -43,7 +43,7 @@ function render(d){
  const a=el("article",""),line=el("div","","line"),state=stale?"unknown":maintenance(s.id,now)&&maintenance(s.id,Date.parse(d.updated))?"maintenance":s.state;
  line.append(el("h2",s.name),el("strong",labels[state],state));a.append(line);if(s.id==="moodle")a.append(el("p","定期メンテナンス：毎日5:00～6:00（日本時間）"));
  a.append(el("p",stale?"応答時間：未確認":"応答時間："+(s.code?s.ms+" ms":"取得不可")+" ／ HTTP "+(s.code||"—")));
- const bars=el("div","","bars");for(let i=period.count-1;i>=0;i--){const end=now-i*period.step,start=end-period.step;const h=s.history.filter(x=>Date.parse(x.at)>start&&Date.parse(x.at)<=end);const active=h.filter(x=>!maintenance(s.id,Date.parse(x.at)));const valid=active.filter(x=>x.state!=="unknown");const first=s.history.length?Date.parse(s.history[0].at):Infinity;const observedStart=Math.max(start,first);const expected=Math.max(0,Math.floor((Math.min(end,now)-observedStart)/900000));const missing=h.length<expected;const planned=h.length>0&&active.length===0;const st=valid.some(x=>x.state==="down")?"down":planned?"maintenance":!valid.length?"unknown":missing||active.some(x=>x.state!=="up")?"slow":"up";const b=el("span","",st);b.title=fmt(start)+" ～ "+fmt(end)+" "+labels[st];bars.append(b)}a.append(bars);const axis=el("div","","line");axis.append(el("small",period.label+"前"),el("small","現在"));a.append(axis);
+ const bars=el("div","","bars");for(let i=period.count-1;i>=0;i--){const end=now-i*period.step,start=end-period.step;const h=s.history.filter(x=>Date.parse(x.at)>start&&Date.parse(x.at)<=end);const active=h.filter(x=>!maintenance(s.id,Date.parse(x.at)));const valid=active.filter(x=>x.state!=="unknown");const first=s.history.length?Date.parse(s.history[0].at):Infinity;const observedStart=Math.max(start,first);const expected=Math.max(0,Math.floor((Math.min(end,now)-observedStart)/1800000));const missing=h.length<expected;const planned=h.length>0&&active.length===0;const normalRate=valid.length?valid.filter(x=>x.state==="up").length/valid.length:0;const st=selected===2?(planned?(missing?"slow":"up"):!valid.length?"unknown":normalRate<0.90?"down":normalRate<0.98||missing||active.some(x=>x.state==="unknown")?"slow":"up"):valid.some(x=>x.state==="down")?"down":planned?"maintenance":!valid.length?"unknown":missing||active.some(x=>x.state!=="up")?"slow":"up";const b=el("span","",st);b.title=fmt(start)+" ～ "+fmt(end)+" "+labels[st]+(selected===2&&valid.length?" ／ 正常率 "+(normalRate*100).toFixed(2)+"%":"");bars.append(b)}a.append(bars);const axis=el("div","","line");axis.append(el("small",period.label+"前"),el("small","現在"));a.append(axis);
  const rates=[1,7,30].map(n=>{const h=s.history.filter(x=>Date.parse(x.at)>now-n*86400000&&x.state!=="unknown"&&!maintenance(s.id,Date.parse(x.at)));return n+"日："+(h.length?(100*h.filter(x=>x.state!=="down").length/h.length).toFixed(2)+"%":"—")});a.append(el("p",rates.join("　")));
  root.append(a)
  }}
