@@ -21,7 +21,7 @@ now = datetime.now(timezone.utc)
 old = json.loads(path.read_text()) if path.exists() else {}
 previous = {s["id"]: s for s in old.get("services", [])}
 services = []
-for ident, name, url in SERVICES:
+def probe(ident, url):
     start = time.monotonic()
     code = None
     try:
@@ -38,6 +38,15 @@ for ident, name, url in SERVICES:
         pass
     ms = round((time.monotonic()-start)*1000)
     state = ("slow" if ms > 3000 else "up") if code and 200 <= code < 400 else ("unknown" if (code in (401,403,429) or (ident == "outlook" and code == 417)) else "down")
+    return state, ms, code
+
+for ident, name, url in SERVICES:
+    state, ms, code = probe(ident, url)
+    initial = None
+    if state in ("slow", "down"):
+        initial = {"state": state, "ms": ms, "code": code}
+        time.sleep(10)
+        state, ms, code = probe(ident, url)
     expires = None
     try:
         host = urllib.parse.urlsplit(url).hostname
@@ -49,7 +58,7 @@ for ident, name, url in SERVICES:
     history = [h for h in (previous.get(ident,{}).get("history",[]) if previous.get(ident,{}).get("url")==url else []) if datetime.fromisoformat(h["at"]) >= now-timedelta(days=30)]
     if ident == "outlook" and previous.get(ident, {}).get("probe_version") != 3:
         history = []
-    history.append({"at":now.isoformat(),"state":state,"ms":ms})
+    history.append({"at":now.isoformat(),"state":state,"ms":ms,"code":code,"initial":initial})
     services.append({"id":ident,"name":name,"url":url,"state":state,"ms":ms,"code":code,"expires":expires,"history":history,"probe_version":3 if ident=="outlook" else 1})
 path.parent.mkdir(exist_ok=True)
 path.write_text(json.dumps({"updated":now.isoformat(),"services":services},ensure_ascii=False,separators=(",",":")))
